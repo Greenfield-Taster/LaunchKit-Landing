@@ -1,6 +1,6 @@
 {
   "name": "@greenfield-taster/launchkit-landing",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "description": "CLI wizard to scaffold a modern one-page landing template with auto-generated color palette and i18n",
   "keywords": [
