@@ -1,0 +1,72 @@
+@use "../../styles/variables" as v;
+
+.cta-banner {
+  padding: v.$spacing-12 0;
+
+  &__box {
+    position: relative;
+    overflow: hidden;
+    border-radius: v.$radius-2xl;
+    padding: v.$spacing-12 v.$spacing-10;
+    background: linear-gradient(
+      135deg,
+      rgba(v.$brand-primary-600, 0.24),
+      rgba(v.$brand-secondary-500, 0.14)
+    );
+    border: 1px solid rgba(v.$brand-primary-400, 0.35);
+    backdrop-filter: blur(18px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$spacing-8;
+
+    @media (max-width: v.$breakpoint-md) {
+      flex-direction: column;
+      text-align: center;
+      padding: v.$spacing-8 v.$spacing-6;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: v.$spacing-3;
+    max-width: 640px;
+  }
+
+  &__title {
+    font-size: v.$font-size-4xl;
+    font-weight: v.$font-weight-bold;
+    color: v.$color-text-primary;
+    line-height: v.$line-height-tight;
+
+    @media (max-width: v.$breakpoint-sm) {
+      font-size: v.$font-size-3xl;
+    }
+  }
+
+  &__subtitle {
+    font-size: v.$font-size-lg;
+    color: v.$color-text-secondary;
+    line-height: v.$line-height-relaxed;
+  }
+
+  &__btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: v.$spacing-2;
+    padding: v.$spacing-4 v.$spacing-8;
+    border-radius: v.$radius-xl;
+    background: v.$brand-primary-500;
+    color: v.$color-text-on-primary;
+    font-size: v.$font-size-base;
+    font-weight: v.$font-weight-semibold;
+    transition: v.$transition-card;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(v.$brand-primary-500, 0.4);
+    }
+  }
+}

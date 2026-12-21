@@ -10,29 +10,152 @@
     gap: v.$spacing-12;
   }
 
+  &__header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: v.$spacing-3;
+  }
+
   &__title {
     font-size: v.$font-size-4xl;
     font-weight: v.$font-weight-bold;
     color: v.$color-text-primary;
     letter-spacing: v.$letter-spacing-tight;
-    text-align: center;
 
     @media (max-width: v.$breakpoint-sm) {
       font-size: v.$font-size-3xl;
     }
   }
 
-  &__cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: v.$spacing-6;
-    width: 100%;
-    max-width: 900px;
+  &__subtitle {
+    font-size: v.$font-size-lg;
+    color: v.$color-text-secondary;
+  }
 
-    @media (max-width: v.$breakpoint-md) {
+  &__layout {
+    width: 100%;
+    max-width: 1080px;
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr;
+    gap: v.$spacing-8;
+    align-items: start;
+
+    @media (max-width: v.$breakpoint-lg) {
       grid-template-columns: 1fr;
-      max-width: 400px;
     }
+  }
+
+  &__form-card {
+    background: v.$glass-bg;
+    border: 1px solid v.$glass-border;
+    backdrop-filter: blur(v.$glass-blur);
+    border-radius: v.$radius-xl;
+    padding: v.$spacing-8;
+
+    @media (max-width: v.$breakpoint-sm) {
+      padding: v.$spacing-6;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: v.$spacing-5;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: v.$spacing-2;
+  }
+
+  &__label {
+    font-size: v.$font-size-sm;
+    font-weight: v.$font-weight-medium;
+    color: v.$color-text-primary;
+  }
+
+  &__input,
+  &__textarea {
+    width: 100%;
+    padding: v.$spacing-3 v.$spacing-4;
+    border-radius: v.$radius-input;
+    border: 1px solid v.$glass-border;
+    background: rgba(127, 127, 140, 0.08);
+    color: v.$color-text-primary;
+    font-size: v.$font-size-base;
+    outline: none;
+    transition: border-color v.$transition-fast;
+
+    &::placeholder {
+      color: v.$color-text-tertiary;
+    }
+
+    &:focus {
+      border-color: v.$brand-primary-500;
+    }
+
+    &--error {
+      border-color: v.$error;
+    }
+  }
+
+  &__textarea {
+    resize: vertical;
+    min-height: 110px;
+  }
+
+  &__error {
+    font-size: v.$font-size-xs;
+    color: v.$error;
+  }
+
+  &__success {
+    display: flex;
+    align-items: center;
+    gap: v.$spacing-2;
+    padding: v.$spacing-3 v.$spacing-4;
+    border-radius: v.$radius-base;
+    background: rgba(16, 185, 129, 0.15);
+    color: v.$success;
+    font-size: v.$font-size-sm;
+    font-weight: v.$font-weight-medium;
+  }
+
+  &__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: v.$spacing-2;
+    padding: v.$spacing-4 v.$spacing-6;
+    border-radius: v.$radius-button;
+    background: v.$brand-primary-500;
+    color: v.$color-text-on-primary;
+    font-size: v.$font-size-base;
+    font-weight: v.$font-weight-semibold;
+    transition: v.$transition-button;
+
+    &:hover:not(:disabled) {
+      background: v.$brand-primary-600;
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  }
+
+  &__info-col {
+    display: flex;
+    flex-direction: column;
+    gap: v.$spacing-6;
+  }
+
+  &__cards {
+    display: flex;
+    flex-direction: column;
+    gap: v.$spacing-4;
   }
 
   &__card {
@@ -40,12 +163,10 @@
     border: 1px solid v.$glass-border;
     backdrop-filter: blur(v.$glass-blur);
     border-radius: v.$radius-card;
-    padding: v.$spacing-8 v.$spacing-6;
+    padding: v.$spacing-5 v.$spacing-6;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    text-align: center;
-    gap: v.$spacing-3;
+    gap: v.$spacing-4;
     transition: v.$transition-card;
 
     &:hover {
@@ -55,19 +176,25 @@
   }
 
   &__card-icon {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: v.$radius-full;
     background: rgba(v.$brand-primary-500, 0.15);
     display: flex;
     align-items: center;
     justify-content: center;
     color: v.$brand-primary-400;
-    margin-bottom: v.$spacing-2;
+    flex-shrink: 0;
+  }
+
+  &__card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   &__card-label {
-    font-size: v.$font-size-sm;
+    font-size: v.$font-size-xs;
     font-weight: v.$font-weight-medium;
     color: v.$color-text-secondary;
     text-transform: uppercase;
@@ -76,14 +203,13 @@
 
   &__card-value {
     font-size: v.$font-size-base;
+    font-weight: v.$font-weight-medium;
     color: v.$color-text-primary;
-    line-height: v.$line-height-normal;
   }
 
   &__socials {
     display: flex;
-    gap: v.$spacing-4;
-    justify-content: center;
+    gap: v.$spacing-3;
     flex-wrap: wrap;
   }
 
@@ -103,13 +229,12 @@
     justify-content: center;
     color: v.$color-text-secondary;
     transition: v.$transition-card;
-    text-decoration: none;
 
     &:hover {
       background: v.$brand-primary-500;
-      color: v.$neutral-0;
+      color: v.$color-text-on-primary;
       border-color: v.$brand-primary-500;
-      transform: scale(1.1);
+      transform: translateY(-2px);
     }
   }
 }

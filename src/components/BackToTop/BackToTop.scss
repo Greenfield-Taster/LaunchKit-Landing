@@ -1,0 +1,28 @@
+@use "../../styles/variables" as v;
+
+.back-to-top {
+  position: fixed;
+  bottom: v.$spacing-6;
+  right: v.$spacing-6;
+  z-index: v.$z-sticky;
+  width: 44px;
+  height: 44px;
+  border-radius: v.$radius-full;
+  background: v.$brand-primary-500;
+  color: v.$color-text-on-primary;
+  box-shadow: v.$shadow-lg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: v.$transition-card;
+
+  &:hover {
+    transform: translateY(-3px);
+    background: v.$brand-primary-600;
+  }
+
+  @media (max-width: v.$breakpoint-sm) {
+    bottom: v.$spacing-4;
+    right: v.$spacing-4;
+  }
+}

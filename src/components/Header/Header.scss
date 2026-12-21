@@ -59,10 +59,23 @@ $header-height-mobile: 64px;
     font-weight: v.$font-weight-medium;
     cursor: pointer;
     padding: v.$spacing-2 0;
+    position: relative;
     transition: color v.$transition-fast v.$transition-timing;
 
-    &:hover {
+    &:hover,
+    &--active {
       color: v.$color-text-primary;
+    }
+
+    &--active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      border-radius: v.$radius-full;
+      background: v.$brand-primary-500;
     }
   }
 
@@ -136,12 +149,16 @@ $header-height-mobile: 64px;
     text-align: left;
     transition: color v.$transition-fast v.$transition-timing;
 
-    &:hover {
-      color: v.$color-text-primary;
+    &:hover,
+    &--active {
+      color: v.$brand-primary-400;
     }
   }
 
   &__mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: v.$spacing-3;
     padding-top: v.$spacing-4;
     border-top: 1px solid v.$glass-border;
   }
