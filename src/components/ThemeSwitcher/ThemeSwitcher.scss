@@ -1,0 +1,25 @@
+@use "../../styles/variables" as v;
+
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  background: v.$glass-bg;
+  color: v.$color-text-primary;
+  border: 1px solid v.$glass-border;
+  border-radius: v.$radius-full;
+  cursor: pointer;
+  transition: all v.$transition-fast v.$transition-timing;
+
+  &:hover {
+    background: v.$glass-hover-bg;
+    border-color: v.$glass-hover-border;
+    color: v.$brand-primary-400;
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+}

@@ -1,4 +1,4 @@
-// ─── Primary palette (base: #6C3CE0, deep purple) ───
+// ─── Primary palette (base: #6c3ce0, deep purple) ───
 $brand-primary-50: #f3f0fe;
 $brand-primary-100: #e4ddfb;
 $brand-primary-200: #cbbcf7;
@@ -10,7 +10,7 @@ $brand-primary-700: #472693;
 $brand-primary-800: #311a66;
 $brand-primary-900: #1e1040;
 
-// ─── Secondary palette (complementary ~180° → yellow-green) ───
+// ─── Secondary palette (complementary ~180°) ───
 $brand-secondary-50: #f4fdef;
 $brand-secondary-100: #e5f9d8;
 $brand-secondary-200: #cbf2b2;
@@ -22,7 +22,7 @@ $brand-secondary-700: #47841d;
 $brand-secondary-800: #335e14;
 $brand-secondary-900: #1f390c;
 
-// ─── Neutrals (slight purple hue tint) ───
+// ─── Neutrals (slight brand hue tint) ───
 $neutral-0: #ffffff;
 $neutral-50: #fafafb;
 $neutral-100: #f4f4f6;
@@ -35,7 +35,10 @@ $neutral-700: #3f3f47;
 $neutral-800: #27272d;
 $neutral-900: #18181b;
 
-// ─── Semantic colors ───
+// ─── Contrast on primary ───
+$color-on-primary-static: #ffffff;
+
+// ─── Semantic status colors ───
 $success-light: #d1fae5;
 $success: #10b981;
 $success-dark: #059669;
@@ -52,19 +55,19 @@ $info-light: #dbeafe;
 $info: #3b82f6;
 $info-dark: #2563eb;
 
-// ─── Background ───
-$color-background: $neutral-900;
+// ─── Dynamic Theme Tokens (backed by CSS Custom Properties in main.scss) ───
+$color-background: var(--color-background);
+$color-surface-elevated: var(--color-surface-elevated);
 
-// ─── Text colors ───
-$color-text-primary: $neutral-100;
-$color-text-secondary: $neutral-400;
-$color-text-tertiary: $neutral-500;
-$color-text-inverse: $neutral-900;
+$color-text-primary: var(--color-text-primary);
+$color-text-secondary: var(--color-text-secondary);
+$color-text-tertiary: var(--color-text-tertiary);
+$color-text-inverse: var(--color-text-inverse);
+$color-text-on-primary: var(--color-text-on-primary);
 
-// ─── Borders ───
-$color-border: $neutral-700;
-$color-border-light: $neutral-800;
-$color-border-dark: $neutral-600;
+$color-border: var(--color-border);
+$color-border-light: var(--color-border-light);
+$color-border-dark: var(--color-border-dark);
 
 // ─── Typography ───
 $font-family-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -138,16 +141,16 @@ $radius-input: $radius-base;
 $radius-badge: $radius-full;
 
 // ─── Shadows ───
-$shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
-$shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.25),
-  0 1px 2px -1px rgba(0, 0, 0, 0.25);
-$shadow-base: 0 4px 6px -1px rgba(0, 0, 0, 0.3),
-  0 2px 4px -2px rgba(0, 0, 0, 0.3);
-$shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.3),
-  0 4px 6px -4px rgba(0, 0, 0, 0.3);
-$shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.3),
-  0 8px 10px -6px rgba(0, 0, 0, 0.3);
-$shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+$shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.16);
+$shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.2),
+  0 1px 2px -1px rgba(0, 0, 0, 0.2);
+$shadow-base: 0 4px 6px -1px rgba(0, 0, 0, 0.24),
+  0 2px 4px -2px rgba(0, 0, 0, 0.24);
+$shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.22),
+  0 4px 6px -4px rgba(0, 0, 0, 0.22);
+$shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.25),
+  0 8px 10px -6px rgba(0, 0, 0, 0.25);
+$shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
 
 $shadow-card: $shadow-sm;
 $shadow-card-hover: $shadow-md;
@@ -188,12 +191,14 @@ $breakpoint-xl: 1280px;
 $breakpoint-2xl: 1440px;
 $breakpoint-3xl: 1620px;
 
-// ─── Glassmorphism ───
-$glass-bg: rgba(255, 255, 255, 0.05);
-$glass-border: rgba(255, 255, 255, 0.1);
+// ─── Glassmorphism & Glow ───
+$glass-bg: var(--glass-bg);
+$glass-border: var(--glass-border);
+$glass-hover-bg: var(--glass-hover-bg);
+$glass-hover-border: var(--glass-hover-border);
+$footer-bg: var(--footer-bg);
 $glass-blur: 20px;
 
-// ─── Glow ───
 $glow-size: 600px;
 $glow-blur: 150px;
-$glow-opacity: 0.15;
+$glow-opacity: var(--glow-opacity);

@@ -1,6 +1,76 @@
 @use "reset";
 @use "variables" as v;
 
+:root,
+[data-theme="dark"] {
+  --brand-primary-50: #{v.$brand-primary-50};
+  --brand-primary-100: #{v.$brand-primary-100};
+  --brand-primary-200: #{v.$brand-primary-200};
+  --brand-primary-300: #{v.$brand-primary-300};
+  --brand-primary-400: #{v.$brand-primary-400};
+  --brand-primary-500: #{v.$brand-primary-500};
+  --brand-primary-600: #{v.$brand-primary-600};
+  --brand-primary-700: #{v.$brand-primary-700};
+  --brand-primary-800: #{v.$brand-primary-800};
+  --brand-primary-900: #{v.$brand-primary-900};
+
+  --brand-secondary-400: #{v.$brand-secondary-400};
+  --brand-secondary-500: #{v.$brand-secondary-500};
+  --brand-secondary-600: #{v.$brand-secondary-600};
+
+  --color-background: #{v.$neutral-900};
+  --color-surface-elevated: #{v.$neutral-800};
+  --color-text-primary: #{v.$neutral-100};
+  --color-text-secondary: #{v.$neutral-400};
+  --color-text-tertiary: #{v.$neutral-500};
+  --color-text-inverse: #{v.$neutral-900};
+  --color-text-on-primary: #{v.$color-on-primary-static};
+
+  --color-border: #{v.$neutral-700};
+  --color-border-light: #{v.$neutral-800};
+  --color-border-dark: #{v.$neutral-600};
+
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-hover-bg: rgba(255, 255, 255, 0.12);
+  --glass-hover-border: rgba(255, 255, 255, 0.2);
+  --footer-bg: rgba(24, 24, 27, 0.55);
+  --glow-opacity: 0.16;
+
+  --svg-stroke: rgba(255, 255, 255, 0.12);
+  --svg-muted: rgba(255, 255, 255, 0.45);
+  --svg-decor-1: rgba(255, 255, 255, 0.1);
+  --svg-decor-2: rgba(255, 255, 255, 0.07);
+  --svg-number: rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="light"] {
+  --color-background: #{v.$neutral-50};
+  --color-surface-elevated: #{v.$neutral-0};
+  --color-text-primary: #{v.$neutral-800};
+  --color-text-secondary: #{v.$neutral-600};
+  --color-text-tertiary: #{v.$neutral-500};
+  --color-text-inverse: #{v.$neutral-0};
+  --color-text-on-primary: #{v.$color-on-primary-static};
+
+  --color-border: #{v.$neutral-200};
+  --color-border-light: #{v.$neutral-100};
+  --color-border-dark: #{v.$neutral-300};
+
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(15, 23, 42, 0.09);
+  --glass-hover-bg: rgba(15, 23, 42, 0.06);
+  --glass-hover-border: rgba(15, 23, 42, 0.15);
+  --footer-bg: rgba(228, 228, 235, 0.6);
+  --glow-opacity: 0.1;
+
+  --svg-stroke: rgba(15, 23, 42, 0.12);
+  --svg-muted: rgba(15, 23, 42, 0.55);
+  --svg-decor-1: rgba(255, 255, 255, 0.22);
+  --svg-decor-2: rgba(255, 255, 255, 0.16);
+  --svg-number: rgba(255, 255, 255, 0.3);
+}
+
 body {
   font-family: v.$font-family-base;
   font-size: v.$font-size-base;
@@ -9,6 +79,9 @@ body {
   color: v.$color-text-primary;
   background-color: v.$color-background;
   overflow-x: hidden;
+  transition:
+    background-color v.$transition-slow v.$transition-timing,
+    color v.$transition-slow v.$transition-timing;
 }
 
 .container {
@@ -25,13 +98,10 @@ body {
 section {
   padding: v.$spacing-24 0;
   position: relative;
-  scroll-margin-top: 100px;
+  scroll-margin-top: 96px;
 
   @media (max-width: v.$breakpoint-md) {
-    scroll-margin-top: 80px;
-  }
-
-  @media (max-width: v.$breakpoint-md) {
+    scroll-margin-top: 76px;
     padding: v.$spacing-16 0;
   }
 
