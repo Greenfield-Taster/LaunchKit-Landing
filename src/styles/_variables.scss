@@ -168,9 +168,15 @@ $transition-timing: cubic-bezier(0.4, 0, 0.2, 1);
 $transition-timing-in: cubic-bezier(0.4, 0, 1, 1);
 $transition-timing-out: cubic-bezier(0, 0, 0.2, 1);
 
-$transition-button: all $transition-fast $transition-timing;
-$transition-card: all $transition-base $transition-timing;
-$transition-modal: all $transition-slow $transition-timing;
+$transition-button: background-color $transition-fast $transition-timing,
+  border-color $transition-fast $transition-timing,
+  color $transition-fast $transition-timing,
+  box-shadow $transition-fast $transition-timing;
+$transition-card: border-color $transition-base $transition-timing,
+  box-shadow $transition-base $transition-timing,
+  background-color $transition-base $transition-timing;
+$transition-modal: opacity $transition-slow $transition-timing,
+  transform $transition-slow $transition-timing;
 
 // ─── Z-index ───
 $z-base: 0;

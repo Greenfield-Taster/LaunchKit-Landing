@@ -6,49 +6,71 @@
   pointer-events: none;
   z-index: -1;
   overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
 
   &__orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(v.$glow-blur);
     opacity: v.$glow-opacity;
     will-change: transform;
+    backface-visibility: hidden;
 
     &--primary {
-      width: v.$glow-size;
-      height: v.$glow-size;
-      background: v.$brand-primary-500;
-      top: -10%;
-      right: -5%;
-      animation: float-1 25s ease-in-out infinite;
+      width: calc(v.$glow-size * 1.45);
+      height: calc(v.$glow-size * 1.45);
+      background: radial-gradient(
+        circle,
+        v.$brand-primary-500 0%,
+        rgba(v.$brand-primary-500, 0.35) 38%,
+        rgba(v.$brand-primary-500, 0) 70%
+      );
+      top: -18%;
+      right: -12%;
+      animation: float-1 26s ease-in-out infinite;
     }
 
     &--secondary {
-      width: calc(v.$glow-size * 0.8);
-      height: calc(v.$glow-size * 0.8);
-      background: v.$brand-secondary-500;
-      bottom: 20%;
-      left: -10%;
-      animation: float-2 30s ease-in-out infinite;
+      width: calc(v.$glow-size * 1.2);
+      height: calc(v.$glow-size * 1.2);
+      background: radial-gradient(
+        circle,
+        v.$brand-secondary-500 0%,
+        rgba(v.$brand-secondary-500, 0.3) 38%,
+        rgba(v.$brand-secondary-500, 0) 70%
+      );
+      bottom: 12%;
+      left: -15%;
+      animation: float-2 32s ease-in-out infinite;
     }
 
     &--accent {
-      width: calc(v.$glow-size * 0.6);
-      height: calc(v.$glow-size * 0.6);
-      background: v.$brand-primary-400;
-      top: 50%;
-      right: 20%;
-      animation: float-3 20s ease-in-out infinite;
+      width: calc(v.$glow-size * 0.95);
+      height: calc(v.$glow-size * 0.95);
+      background: radial-gradient(
+        circle,
+        v.$brand-primary-400 0%,
+        rgba(v.$brand-primary-400, 0.3) 38%,
+        rgba(v.$brand-primary-400, 0) 70%
+      );
+      top: 42%;
+      right: 14%;
+      animation: float-3 22s ease-in-out infinite;
     }
 
     &--subtle {
-      width: calc(v.$glow-size * 0.7);
-      height: calc(v.$glow-size * 0.7);
-      background: v.$brand-primary-700;
-      bottom: -5%;
-      left: 30%;
-      opacity: calc(v.$glow-opacity * 0.6);
-      animation: float-4 35s ease-in-out infinite;
+      width: calc(v.$glow-size * 1.1);
+      height: calc(v.$glow-size * 1.1);
+      background: radial-gradient(
+        circle,
+        v.$brand-primary-700 0%,
+        rgba(v.$brand-primary-700, 0.32) 38%,
+        rgba(v.$brand-primary-700, 0) 70%
+      );
+      bottom: -14%;
+      left: 24%;
+      opacity: calc(v.$glow-opacity * 0.65);
+      animation: float-4 36s ease-in-out infinite;
     }
   }
 }
@@ -60,24 +82,24 @@
 }
 
 @keyframes float-1 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(-30px, 40px) scale(1.1); }
-  66% { transform: translate(20px, -30px) scale(0.95); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  33% { transform: translate3d(-32px, 42px, 0); }
+  66% { transform: translate3d(22px, -28px, 0); }
 }
 
 @keyframes float-2 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(40px, -20px) scale(1.05); }
-  66% { transform: translate(-20px, 30px) scale(1.1); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  33% { transform: translate3d(42px, -22px, 0); }
+  66% { transform: translate3d(-24px, 32px, 0); }
 }
 
 @keyframes float-3 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-40px, -30px) scale(1.15); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-38px, -30px, 0); }
 }
 
 @keyframes float-4 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(30px, 20px) scale(1.05); }
-  75% { transform: translate(-20px, -40px) scale(0.95); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(30px, 22px, 0); }
+  75% { transform: translate3d(-22px, -38px, 0); }
 }

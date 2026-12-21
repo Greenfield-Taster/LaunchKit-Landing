@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import AnimatedSection from "../AnimatedSection/AnimatedSection";
 import { useLanguage } from "../../contexts/language/useLanguage";
+import { smoothScrollToId } from "../../utils/smoothScroll";
 import "./Pricing.scss";
 
 const Pricing = () => {
@@ -10,7 +11,7 @@ const Pricing = () => {
   const plans = t("pricing.plans");
 
   const handleSelectPlan = () => {
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    smoothScrollToId("contact");
   };
 
   return (

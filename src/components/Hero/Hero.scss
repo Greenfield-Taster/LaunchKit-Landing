@@ -59,15 +59,26 @@
     border: none;
     border-radius: v.$radius-xl;
     cursor: pointer;
-    transition: all v.$transition-slow v.$transition-timing;
+    transition:
+      transform v.$transition-base v.$transition-timing,
+      box-shadow v.$transition-slow v.$transition-timing,
+      background-color v.$transition-fast v.$transition-timing;
 
     &:hover {
-      transform: scale(1.05);
-      box-shadow: 0 0 40px v.$brand-primary-400;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 36px rgba(v.$brand-primary-500, 0.45);
     }
 
     &:active {
-      transform: scale(0.98);
+      transform: translateY(0) scale(0.98);
     }
+  }
+
+  &__cta-icon {
+    transition: transform v.$transition-base v.$transition-timing;
+  }
+
+  &__cta:hover &__cta-icon {
+    transform: translateY(3px);
   }
 }

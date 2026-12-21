@@ -1,13 +1,14 @@
 import { ArrowRight } from "lucide-react";
 import AnimatedSection from "../AnimatedSection/AnimatedSection";
 import { useLanguage } from "../../contexts/language/useLanguage";
+import { smoothScrollToId } from "../../utils/smoothScroll";
 import "./CTABanner.scss";
 
 const CTABanner = () => {
   const { t } = useLanguage();
 
   const scrollToContact = () => {
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    smoothScrollToId("contact");
   };
 
   return (

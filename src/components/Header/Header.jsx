@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Menu, X } from "lucide-react";
 import { useLanguage } from "../../contexts/language/useLanguage";
 import { NAV_LINKS, SITE_NAME } from "../../data/siteData";
+import { smoothScrollToId, smoothScrollToY } from "../../utils/smoothScroll";
 import LanguageSwitcher from "../LanguageSwitcher/LanguageSwitcher";
 import ThemeSwitcher from "../ThemeSwitcher/ThemeSwitcher";
 import "./Header.scss";
@@ -13,8 +14,15 @@ const Header = () => {
   const [activeSection, setActiveSection] = useState("");
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const next = window.scrollY > 50;
+        setScrolled((prev) => (prev === next ? prev : next));
+        ticking = false;
+      });
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -66,8 +74,8 @@ const Header = () => {
   }, [menuOpen]);
 
   const handleNavClick = useCallback((id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     setMenuOpen(false);
+    smoothScrollToId(id);
   }, []);
 
   const toggleMenu = () => setMenuOpen((prev) => !prev);
@@ -80,7 +88,7 @@ const Header = () => {
           href="#"
           onClick={(e) => {
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            smoothScrollToY(0);
             setActiveSection("");
           }}
         >

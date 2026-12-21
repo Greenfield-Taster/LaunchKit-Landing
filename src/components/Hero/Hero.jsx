@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import { useLanguage } from "../../contexts/language/useLanguage";
+import { smoothScrollToElement } from "../../utils/smoothScroll";
 import "./Hero.scss";
 
 const fadeUp = {
@@ -15,8 +16,13 @@ const fadeUp = {
 const Hero = () => {
   const { t } = useLanguage();
 
-  const handleCtaClick = () => {
-    document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
+  const handleCtaClick = (e) => {
+    const nextSection =
+      e.currentTarget.closest("section")?.nextElementSibling ||
+      document.querySelector("main > section:nth-of-type(2)");
+    if (nextSection) {
+      smoothScrollToElement(nextSection);
+    }
   };
 
   return (
@@ -42,18 +48,21 @@ const Hero = () => {
           {t("hero.subtitle")}
         </motion.p>
 
-        <motion.button
-          className="hero__cta"
-          type="button"
-          onClick={handleCtaClick}
+        <motion.div
           variants={fadeUp}
           initial="hidden"
           animate="visible"
           custom={0.4}
         >
-          {t("hero.cta")}
-          <ArrowDown size={20} />
-        </motion.button>
+          <button
+            className="hero__cta"
+            type="button"
+            onClick={handleCtaClick}
+          >
+            <span>{t("hero.cta")}</span>
+            <ArrowDown size={20} className="hero__cta-icon" />
+          </button>
+        </motion.div>
       </div>
     </section>
   );
