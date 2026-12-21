@@ -6,7 +6,7 @@
 > ```
 > *Note: The `npm i` box in the right sidebar is hardcoded by npmjs.com for all packages. Because LaunchKit Landing is an interactive project generator CLI (with 0 runtime dependencies), always launch it with `npx`.*
 
-A command-line tool that scaffolds a modern, high-converting one-page landing site in React 19. Choose a project name, one brand hex color, a theme mode (`dark`, `light`, or `both` with an interactive toggle), locales (`uk`, `en`, or `uk+en`), and which sections to include — and get a clean, production-ready project in seconds.
+A command-line tool that scaffolds a modern, high-converting one-page landing site in React 19. Choose a project name, one brand hex color, a theme mode (`dark`, `light`, or `both` with an interactive toggle), and which sections to include — and get a clean, production-ready project in seconds.
 
 - **npm:** https://www.npmjs.com/package/@greenfield-taster/launchkit-landing
 - **Sister package:** [`@greenfield-taster/launchkit-shop`](https://www.npmjs.com/package/@greenfield-taster/launchkit-shop) scaffolds full e-commerce storefronts using the same color engine.
@@ -22,7 +22,7 @@ npx @greenfield-taster/launchkit-landing@latest
 Non-interactive CLI flags:
 
 ```bash
-npx @greenfield-taster/launchkit-landing nova-studio --brand "Nova Studio" --color #0ea5e9 --theme both --lang uk+en --git -y
+npx @greenfield-taster/launchkit-landing nova-studio --brand "Nova Studio" --color #0ea5e9 --theme both --git -y
 ```
 
 Then start the dev server:
@@ -36,21 +36,21 @@ npm run dev
 
 | Option | Description | Default |
 |---|---|---|
-| `<name>` or `--name <slug>` | Target folder and valid npm package slug (Cyrillic names are transliterated automatically) | Prompted |
-| `--brand "<Name>"` | Display brand name written to `siteData.js`, locale hero titles, and `index.html` | `<name>` |
+| `<name>` or `--name <slug>` | Target folder and valid npm package slug | Prompted |
+| `--brand "<Name>"` | Display brand name written to `siteData.js`, `en.json` hero title, and `index.html` | `<name>` |
 | `-c, --color <hex>` | Primary brand hex color (`#rgb` or `#rrggbb`) | `#6c3ce0` |
 | `-t, --theme <dark\|light\|both>` | Lock to `dark` or `light`, or choose `both` to enable a live theme switcher in the header | `both` |
-| `-l, --lang <uk\|en\|uk+en>` | Locales to keep in the generated site (unused locale files and imports are removed cleanly) | `uk+en` |
 | `--sections <all\|list>` | Comma-separated section IDs to enable (e.g. `about,features,pricing,faq,contact`) | `all` |
 | `--pm <npm\|pnpm\|yarn\|bun>` | Package manager used to install dependencies | Auto-detected |
 | `--git` | Initialize a fresh Git repository in the generated folder | `false` |
 | `--no-install` | Skip running package installation | `false` |
 | `-y, --yes` | Run non-interactively using defaults for any omitted options | `false` |
 
-## What's new in 1.1.1
+## What's new in 1.2.0
 
-- **Instant zero-dependency `npx` startup** — the CLI package itself now ships with `0` runtime dependencies so `npx @greenfield-taster/launchkit-landing@latest` launches the interactive prompt immediately, while placing `react`, `react-dom`, `framer-motion`, and `lucide-react` cleanly into the generated site's `dependencies`.
-- **Clearer `npx` instructions on npm** — highlighted `npx` command directly in the package description and top callout so users don't accidentally run npm's hardcoded `npm i` sidebar snippet.
+- **100% English CLI & template** — every wizard prompt, status message, and copy string ships in clean English out of the box, with an extensible `src/locales/en.json` locale structure.
+- **Polished, aligned CLI terminal UI** — redesigned the interactive wizard with a uniform vertical guide rail, solid truecolor block swatches (`██`) for Primary, Secondary, and Neutral scales, quiet spinner-driven dependency installation, and ESLint 10 (zero deprecation warnings).
+- **Instant zero-dependency `npx` startup** — the CLI package ships with `0` runtime dependencies so `npx @greenfield-taster/launchkit-landing@latest` launches immediately.
 - **CSS custom-property theming & live Dark/Light toggle** — replaced brittle regex file patching with `:root` / `[data-theme]` CSS custom properties (`ThemeProvider` + `ThemeSwitcher`). Decorative SVGs in `Portfolio` and `Partners` now automatically inherit your custom brand palette and active theme.
 - **5 new conversion-focused components** — `Pricing` (3 tiers with a Monthly/Yearly `-20%` toggle), `Testimonials` (client quotes with ratings and avatars), `FAQ` (animated Framer Motion accordion), `CTABanner` (pre-footer call-to-action), and `BackToTop`.
 - **Validated lead-capture contact form** — `Contact` now includes a full validated form with loading/success states, clickable `mailto:` and `tel:` cards, localized labels, and out-of-the-box `VITE_CONTACT_WEBHOOK_URL` webhook support.
@@ -62,7 +62,7 @@ npm run dev
 - **Modular section architecture** — toggle or reorder sections (`about`, `features`, `portfolio`, `pricing`, `testimonials`, `partners`, `faq`, `cta`, `contact`) in `src/data/siteData.js` or directly during CLI scaffolding; navigation links adapt automatically.
 - **Complete color system** — primary scale `50–900`, complementary secondary scale `50–900`, brand-tinted neutrals `0–900`, and WCAG-checked contrast on primary buttons.
 - **Dark, Light, or Dual theme** — glassmorphism cards, dynamic floating glow background, and crisp typography tailored for both dark and light surfaces.
-- **Built-in i18n & SEO** — lightweight language context with `localStorage` persistence, Ukrainian (`uk.json`) and English (`en.json`) translations, and automatic `<title>`, `<meta name="description">`, `<html lang>`, and OpenGraph updates.
+- **Extensible locale structure & SEO** — all visible copy lives in `src/locales/en.json` (add additional `<lang>.json` files anytime to activate `LanguageSwitcher`), paired with automatic `<title>`, `<meta name="description">`, and OpenGraph updates.
 - **Accessible motion** — Framer Motion scroll reveals, layout transitions, and marquee animations that respect `prefers-reduced-motion`.
 
 ## How the palette is generated
@@ -115,7 +115,7 @@ my-landing/
 │   │   └── siteData.js          # SITE_NAME, THEME_MODE, ENABLED_SECTIONS, socials
 │   ├── hooks/
 │   │   └── useSeoMeta.js        # dynamic document title & OpenGraph tags
-│   ├── locales/                 # uk.json, en.json (trimmed to selected languages)
+│   ├── locales/                 # en.json (all visible copy in one place)
 │   ├── styles/                  # _variables.scss, _reset.scss, main.scss
 │   ├── App.jsx
 │   └── main.jsx
@@ -130,7 +130,7 @@ my-landing/
 ## Customizing a generated site
 
 - **Brand name, theme mode, enabled sections & social links:** `src/data/siteData.js`
-- **All visible copy & items:** `src/locales/uk.json` and/or `src/locales/en.json`
+- **All visible copy & items:** `src/locales/en.json`
 - **Contact form webhook:** set `VITE_CONTACT_WEBHOOK_URL` in `.env` (supports Formspree, Telegram bot workers, Zapier, or any JSON endpoint)
 - **Colors & design tokens:** `src/styles/_variables.scss` and `src/styles/main.scss`
 
