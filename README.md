@@ -46,9 +46,10 @@ cd nova-studio && npm run dev
 | `--no-install` | Skip running package installation | `false` |
 | `-y, --yes` | Run non-interactively using defaults for any omitted options | `false` |
 
-## What's new in 1.3.0
+## What's new in 1.4.0
 
-- **Interactive CLI checkboxes & one-tap clipboard launch** — pick Dark/Light themes, site languages (`English` default + optional `Ukrainian`), and page sections using arrow-key + spacebar checkboxes (`◼` / `◻`, `A` to toggle all) instead of typing comma-separated strings. At completion, press `Enter` once to copy `cd <project> && npm run dev` straight to your clipboard or launch the dev server immediately.
+- **Step-by-step install, Git & GitHub repository setup** — clear sequential `Yes / No` prompts ask whether to install dependencies now and whether to initialize Git. Choosing Git initializes `main` with an initial commit and lets you link your GitHub account, create a new Public or Private GitHub repository, and push automatically (via GitHub CLI `gh` or a Personal Access Token), or connect an existing remote URL.
+- **Interactive CLI checkboxes & streamlined launch step** — pick Dark/Light themes, site languages (`English` default + optional `Ukrainian`), and page sections using arrow-key + spacebar checkboxes (`◼` / `◻`, `A` to toggle all), then choose between launching the Vite dev server immediately or copying `cd <project> && npm run dev` to your clipboard.
 - **60/120fps smooth scrolling & GPU-optimized ambient glow** — replaced expensive `filter: blur(150px)` animated-scale fixed layers with zero-filter GPU `radial-gradient` + `translate3d` orbs, eliminated CSS `transition: all` conflicts with Framer Motion scroll reveals, and added an interruptible `requestAnimationFrame` smooth-scroll engine that targets the next active section cleanly.
 - **English CLI & extensible multi-locale architecture** — all wizard prompts and code are in English, with `en` enabled by default and optional `uk` locale selection that automatically removes unused locale files and toggles `LanguageSwitcher`.
 - **Polished, aligned CLI terminal UI** — uniform vertical guide rail, solid truecolor block swatches (`██`) for Primary, Secondary, and Neutral scales, quiet spinner-driven dependency installation, and ESLint 10 (zero deprecation warnings).

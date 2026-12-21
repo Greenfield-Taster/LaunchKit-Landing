@@ -131,9 +131,11 @@ describe("LaunchKit-Landing scaffoldLanding smoke test", () => {
       languages: ["en", "uk"],
       cwd: tempRoot,
       install: false,
+      git: true,
       silent: true,
     });
 
+    expect(existsSync(join(result.projectDir, ".git"))).toBe(true);
     expect(existsSync(join(result.projectDir, "src/locales/en.json"))).toBe(true);
     expect(existsSync(join(result.projectDir, "src/locales/uk.json"))).toBe(true);
 

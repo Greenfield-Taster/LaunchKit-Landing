@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import { spawn } from "child_process";
 import {
   isValidHex,
   normalizeHex,
@@ -10,14 +9,18 @@ import {
   ALL_SECTIONS,
   parseCliArgs,
 } from "./palette.js";
-import { scaffoldLanding, DEFAULT_COLOR } from "./scaffold.js";
+import {
+  scaffoldLanding,
+  installDependencies,
+  DEFAULT_COLOR,
+} from "./scaffold.js";
 import {
   promptText,
-  promptSelect,
+  promptConfirm,
   promptMultiSelect,
-  formatStartCommand,
-  copyToClipboard,
+  promptFinalLaunch,
 } from "./prompts.js";
+import { initLocalGitRepo, runInteractiveGitFlow } from "./gitSetup.js";
 
 const SECTION_OPTIONS = [
   { value: "about", label: "About", hint: "Company story & key metrics", checked: true },
@@ -58,7 +61,8 @@ function resolveThemeFromSelection(values) {
 }
 
 async function main() {
-  const cliArgs = parseCliArgs(process.argv.slice(2));
+  const rawArgv = process.argv.slice(2);
+  const cliArgs = parseCliArgs(rawArgv);
   const pm = detectPackageManager(cliArgs.pm);
 
   console.log("");
@@ -108,7 +112,11 @@ async function main() {
           { value: "light", label: "Light theme", hint: "Clean light surfaces", checked: true },
         ],
         formatSummary: (vals) =>
-          vals.length === 2 ? "Dark + Light (with switcher)" : vals[0] === "light" ? "Light only" : "Dark only",
+          vals.length === 2
+            ? "Dark + Light (with switcher)"
+            : vals[0] === "light"
+              ? "Light only"
+              : "Dark only",
       });
       themeMode = resolveThemeFromSelection(pickedThemes);
     } else {
@@ -170,7 +178,32 @@ async function main() {
   console.log("  │");
 
   try {
-    const { projectDir, packageSlug, displayBrand, installed } = await scaffoldLanding({
+    if (cliArgs.yes) {
+      const { projectDir, packageSlug, displayBrand, installed } =
+        await scaffoldLanding({
+          rawName,
+          brandName,
+          brandColor: normalizedColor,
+          themeMode,
+          languages,
+          sections,
+          pm,
+          install: cliArgs.install,
+          git: cliArgs.git,
+        });
+
+      await promptFinalLaunch({
+        projectDir,
+        packageSlug,
+        displayBrand,
+        projectLabel: "Landing page",
+        pm,
+        installed: Boolean(cliArgs.install && installed),
+      });
+      return;
+    }
+
+    const { projectDir, packageSlug, displayBrand } = await scaffoldLanding({
       rawName,
       brandName,
       brandColor: normalizedColor,
@@ -178,75 +211,38 @@ async function main() {
       languages,
       sections,
       pm,
-      install: cliArgs.install,
-      git: cliArgs.git,
+      install: false,
+      git: false,
     });
 
-    const startCmd = formatStartCommand(
-      packageSlug,
-      pm,
-      Boolean(cliArgs.install && installed)
-    );
-
-    console.log("  │");
-    console.log(`  │  Run command:  \x1b[36m${startCmd}\x1b[0m`);
-
-    if (!cliArgs.yes && process.stdin.isTTY && process.stdout.isTTY) {
-      console.log("  │");
-      const action = await promptSelect({
-        message: "Quick launch",
-        options: [
-          {
-            value: "copy",
-            label: `Copy "${startCmd}" to clipboard`,
-            summary: "Copied command to clipboard",
-          },
-          ...(cliArgs.install && installed
-            ? [
-                {
-                  value: "run",
-                  label: "Copy command & start dev server now",
-                  summary: "Starting dev server",
-                },
-              ]
-            : []),
-          {
-            value: "exit",
-            label: "Finish",
-            summary: "Done",
-          },
-        ],
-      });
-
-      if (action === "copy" || action === "run") {
-        const copied = await copyToClipboard(startCmd);
-        console.log("  │");
-        if (copied) {
-          console.log(
-            `  \x1b[1m└  Ready! Paste (${process.platform === "darwin" ? "Cmd+V" : "Ctrl+V"}) to run "${displayBrand}".\x1b[0m\n`
-          );
-        } else {
-          console.log(`  \x1b[1m└  Landing page "${displayBrand}" is ready!\x1b[0m\n`);
-        }
-
-        if (action === "run") {
-          const runArgs = pm === "npm" ? ["run", "dev"] : ["dev"];
-          const devProc = spawn(pm, runArgs, {
-            cwd: projectDir,
-            stdio: "inherit",
-            shell: true,
-          });
-          devProc.on("exit", (code) => process.exit(code ?? 0));
-          return;
-        }
-      } else {
-        console.log("  │");
-        console.log(`  \x1b[1m└  Landing page "${displayBrand}" is ready!\x1b[0m\n`);
-      }
+    let installed = false;
+    if (rawArgv.includes("--no-install")) {
+      console.log("  \x1b[32m◇\x1b[0m  Skipped dependency installation (--no-install)");
     } else {
       console.log("  │");
-      console.log(`  \x1b[1m└  Landing page "${displayBrand}" is ready!\x1b[0m\n`);
+      const wantInstall = await promptConfirm({
+        message: `Install dependencies now with ${pm}?`,
+        defaultValue: true,
+      });
+      if (wantInstall) {
+        installed = await installDependencies(pm, projectDir, false);
+      }
     }
+
+    if (rawArgv.includes("--git")) {
+      await initLocalGitRepo(projectDir, { interactive: true, silent: false });
+    } else {
+      await runInteractiveGitFlow({ projectDir, packageSlug });
+    }
+
+    await promptFinalLaunch({
+      projectDir,
+      packageSlug,
+      displayBrand,
+      projectLabel: "Landing page",
+      pm,
+      installed,
+    });
   } catch (err) {
     console.log("  │");
     console.error(`  \x1b[31m└  Error: ${err.message}\x1b[0m\n`);
