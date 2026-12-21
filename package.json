@@ -1,8 +1,8 @@
 {
   "name": "@greenfield-taster/launchkit-landing",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
-  "description": "CLI wizard to scaffold a modern one-page React 19 landing template with auto-generated color palette, dark/light theme, and i18n",
+  "description": "Run `npx @greenfield-taster/launchkit-landing` — interactive CLI wizard to scaffold a modern React 19 landing page with auto-generated palette, dark/light theme, and i18n",
   "keywords": [
     "landing",
     "template",
@@ -13,6 +13,7 @@
     "i18n",
     "scaffold",
     "cli",
+    "npx",
     "one-page"
   ],
   "author": "greenfield-taster",
@@ -32,19 +33,17 @@
     "preview": "vite preview",
     "create": "node cli/create.js"
   },
-  "dependencies": {
-    "framer-motion": "^12.6.3",
-    "lucide-react": "^0.577.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4"
-  },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
     "@vitejs/plugin-react": "^5.1.4",
     "eslint": "^9.22.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
+    "framer-motion": "^12.6.3",
     "globals": "^16.0.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
     "sass": "^1.97.3",
     "vite": "^7.3.1",
     "vitest": "^3.1.1"

@@ -81,6 +81,13 @@ describe("LaunchKit-Landing scaffoldLanding smoke test (including single-locale 
     });
 
     expect(result.packageSlug).toBe("nova-studio");
+    const pkg = JSON.parse(
+      await readFile(join(result.projectDir, "package.json"), "utf-8"),
+    );
+    expect(pkg.dependencies.react).toBeDefined();
+    expect(pkg.dependencies["framer-motion"]).toBeDefined();
+    expect(pkg.devDependencies.vite).toBeDefined();
+    expect(pkg.devDependencies.vitest).toBeUndefined();
     expect(existsSync(join(result.projectDir, ".gitignore"))).toBe(true);
     expect(existsSync(join(result.projectDir, ".github"))).toBe(false);
     expect(existsSync(join(result.projectDir, "cli"))).toBe(false);
