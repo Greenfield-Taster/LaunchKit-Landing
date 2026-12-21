@@ -10,7 +10,7 @@ import {
   toPackageSlug,
   parseCliArgs,
 } from "../cli/palette.js";
-import { scaffoldLanding } from "../cli/create.js";
+import { scaffoldLanding } from "../cli/scaffold.js";
 
 describe("LaunchKit-Landing palette & CLI helpers", () => {
   it("validates and normalizes hex values", () => {
