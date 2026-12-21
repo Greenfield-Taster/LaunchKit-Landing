@@ -1,8 +1,8 @@
-import { cp, readFile, writeFile, mkdir, unlink } from "fs/promises";
+import { cp, readFile, writeFile, mkdir } from "fs/promises";
 import { existsSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
-import { execSync } from "child_process";
+import { execSync, spawn } from "child_process";
 import {
   isValidHex,
   normalizeHex,
@@ -128,68 +128,28 @@ async function updateSiteConfig(projectDir, brandName, themeMode, sections) {
   await writeFile(siteDataFile, content, "utf-8");
 }
 
-async function updateIndexHtml(projectDir, brandName, themeMode, primaryLang) {
+async function updateLocaleBrand(projectDir, brandName) {
+  const enFile = resolve(projectDir, "src/locales/en.json");
+  if (!existsSync(enFile)) return;
+
+  const json = JSON.parse(await readFile(enFile, "utf-8"));
+  if (json.hero && json.hero.title === "Your Brand") {
+    json.hero.title = brandName;
+  }
+  await writeFile(enFile, JSON.stringify(json, null, 2) + "\n", "utf-8");
+}
+
+async function updateIndexHtml(projectDir, brandName, themeMode) {
   const htmlFile = resolve(projectDir, "index.html");
   if (!existsSync(htmlFile)) return;
 
   const initialTheme = themeMode === "light" ? "light" : "dark";
   let html = await readFile(htmlFile, "utf-8");
   html = html
-    .replace(/<html[^>]*>/, `<html lang="${primaryLang}" data-theme="${initialTheme}">`)
+    .replace(/<html[^>]*>/, `<html lang="en" data-theme="${initialTheme}">`)
     .replace(/<title>.*?<\/title>/, `<title>${brandName}</title>`);
 
   await writeFile(htmlFile, html, "utf-8");
-}
-
-async function setupLanguages(projectDir, languages, brandName) {
-  const localesDir = resolve(projectDir, "src/locales");
-  const providerFile = resolve(
-    projectDir,
-    "src/contexts/language/LanguageProvider.jsx"
-  );
-
-  const allLocales = ["uk", "en"];
-  for (const locale of allLocales) {
-    const localeFile = resolve(localesDir, `${locale}.json`);
-    if (!languages.includes(locale)) {
-      if (existsSync(localeFile)) {
-        await unlink(localeFile);
-      }
-    } else if (existsSync(localeFile)) {
-      const json = JSON.parse(await readFile(localeFile, "utf-8"));
-      if (json.hero && json.hero.title === "Your Brand") {
-        json.hero.title = brandName;
-      }
-      await writeFile(localeFile, JSON.stringify(json, null, 2) + "\n", "utf-8");
-    }
-  }
-
-  let content = await readFile(providerFile, "utf-8");
-
-  for (const lang of allLocales) {
-    const importRegex = new RegExp(
-      `^import\\s+${lang}\\s+from\\s+["']\\.\\.\\/\\.\\.\\/locales\\/${lang}\\.json["'];?\\r?\\n`,
-      "m"
-    );
-    content = content.replace(importRegex, "");
-  }
-
-  const newImportLines = languages.map(
-    (lang) => `import ${lang} from "../../locales/${lang}.json";`
-  );
-
-  content = content.replace(
-    /import \{ LanguageContext \} from "\.\/LanguageContext";/,
-    `import { LanguageContext } from "./LanguageContext";\n${newImportLines.join("\n")}`
-  );
-
-  const translationsObj = `{ ${languages.join(", ")} }`;
-  content = content.replace(
-    /const translations = \{[^}]*\};/,
-    `const translations = ${translationsObj};`
-  );
-
-  await writeFile(providerFile, content, "utf-8");
 }
 
 async function writeGeneratedReadme(
@@ -198,7 +158,6 @@ async function writeGeneratedReadme(
   packageSlug,
   brandColor,
   themeMode,
-  languages,
   pm
 ) {
   const runCmd = pm === "npm" ? "npm run" : pm;
@@ -208,7 +167,6 @@ Modern landing page scaffolded with [\`@greenfield-taster/launchkit-landing\`](h
 
 - **Brand primary color:** \`${brandColor}\`
 - **Theme mode:** \`${themeMode}\`
-- **Locales:** \`${languages.join(", ")}\`
 - **Package name:** \`${packageSlug}\`
 
 ## Getting started
@@ -228,11 +186,75 @@ ${runCmd} dev
 ## Customization guide
 
 - **Brand name, active sections, social links & theme mode:** \`src/data/siteData.js\`
-- **Copy & translations:** \`src/locales/\`
+- **Copy & optional extra locales:** \`src/locales/en.json\`
 - **Contact form webhook:** set \`VITE_CONTACT_WEBHOOK_URL\` in \`.env\` (see \`.env.example\`)
 - **Design tokens & color scales:** \`src/styles/_variables.scss\`
 `;
   await writeFile(resolve(projectDir, "README.md"), content, "utf-8");
+}
+
+function runInstallQuietly(pm, projectDir, silent) {
+  return new Promise((res) => {
+    const installArgs =
+      pm === "npm" ? ["install", "--no-fund", "--no-audit"] : ["install"];
+    const frames = ["◐", "◓", "◑", "◒"];
+    let frameIdx = 0;
+    let timer = null;
+
+    const isTTY = !silent && Boolean(process.stdout.isTTY);
+    if (isTTY) {
+      process.stdout.write(
+        `  \x1b[36m${frames[0]}\x1b[0m  Installing dependencies with ${pm}...`
+      );
+      timer = setInterval(() => {
+        frameIdx = (frameIdx + 1) % frames.length;
+        process.stdout.write(
+          `\r  \x1b[36m${frames[frameIdx]}\x1b[0m  Installing dependencies with ${pm}...`
+        );
+      }, 120);
+    } else if (!silent) {
+      console.log(`  ◇  Installing dependencies with ${pm}...`);
+    }
+
+    const child = spawn(pm, installArgs, {
+      cwd: projectDir,
+      stdio: "pipe",
+      shell: true,
+    });
+
+    child.on("close", (code) => {
+      if (timer) clearInterval(timer);
+      if (code === 0) {
+        if (isTTY) {
+          process.stdout.write(
+            `\r\x1b[2K  \x1b[32m◇\x1b[0m  Dependencies installed with ${pm}\n`
+          );
+        }
+        res(true);
+      } else {
+        if (isTTY) {
+          process.stdout.write(
+            `\r\x1b[2K  \x1b[33m▲\x1b[0m  Automatic install failed — run "${pm} install" inside the project folder\n`
+          );
+        } else if (!silent) {
+          console.log(
+            `  ▲  Automatic install failed — run "${pm} install" inside the project folder`
+          );
+        }
+        res(false);
+      }
+    });
+
+    child.on("error", () => {
+      if (timer) clearInterval(timer);
+      if (isTTY) {
+        process.stdout.write(
+          `\r\x1b[2K  \x1b[33m▲\x1b[0m  Automatic install failed — run "${pm} install" inside the project folder\n`
+        );
+      }
+      res(false);
+    });
+  });
 }
 
 export async function scaffoldLanding({
@@ -240,7 +262,6 @@ export async function scaffoldLanding({
   brandName,
   brandColor = DEFAULT_COLOR,
   themeMode = "both",
-  languages = ["uk", "en"],
   sections = ALL_SECTIONS,
   cwd = process.cwd(),
   pm = "npm",
@@ -254,26 +275,22 @@ export async function scaffoldLanding({
   const projectDir = resolve(cwd, packageSlug);
 
   if (existsSync(projectDir)) {
-    throw new Error(`Папка "${packageSlug}" вже існує.`);
+    throw new Error(`Directory "${packageSlug}" already exists.`);
   }
 
   if (!isValidHex(normalizedColor)) {
-    throw new Error(`Невірний hex колір: ${brandColor}`);
+    throw new Error(`Invalid hex color: ${brandColor}`);
   }
 
   const validThemes = ["dark", "light", "both"];
   if (!validThemes.includes(themeMode)) {
-    throw new Error(`Невірна тема: ${themeMode}. Доступні: dark, light, both`);
+    throw new Error(
+      `Invalid theme "${themeMode}". Choose dark, light, or both.`
+    );
   }
 
-  const validLangs = ["uk", "en"];
-  if (!Array.isArray(languages) || languages.length === 0) {
-    throw new Error("Оберіть хоча б одну мову (uk, en).");
-  }
-  for (const lang of languages) {
-    if (!validLangs.includes(lang)) {
-      throw new Error(`Невідома мова: ${lang}. Доступні: uk, en`);
-    }
+  if (!silent) {
+    console.log(`  \x1b[32m◇\x1b[0m  Scaffolding project in ./${packageSlug}`);
   }
 
   await mkdir(projectDir, { recursive: true });
@@ -317,35 +334,37 @@ export async function scaffoldLanding({
   await updatePackageJson(projectDir, packageSlug);
   await updateSiteConfig(projectDir, displayBrand, themeMode, sections);
   const palette = await applyColors(projectDir, normalizedColor);
-  await setupLanguages(projectDir, languages, displayBrand);
-  await updateIndexHtml(projectDir, displayBrand, themeMode, languages[0]);
+  await updateLocaleBrand(projectDir, displayBrand);
+  await updateIndexHtml(projectDir, displayBrand, themeMode);
   await writeGeneratedReadme(
     projectDir,
     displayBrand,
     packageSlug,
     normalizedColor,
     themeMode,
-    languages,
     pm
   );
 
   if (git) {
     try {
       execSync("git init", { cwd: projectDir, stdio: "ignore" });
+      if (!silent) {
+        console.log("  \x1b[32m◇\x1b[0m  Initialized Git repository");
+      }
     } catch {}
   }
 
+  let installed = false;
   if (install) {
-    if (!silent) console.log(`Встановлюю залежності через ${pm}...`);
-    try {
-      execSync(`${pm} install`, { cwd: projectDir, stdio: silent ? "ignore" : "inherit" });
-    } catch {
-      if (!silent) {
-        console.log(`${pm} install не вдалось. Запустіть вручну:`);
-        console.log(`  cd ${packageSlug} && ${pm} install`);
-      }
-    }
+    installed = await runInstallQuietly(pm, projectDir, silent);
   }
 
-  return { projectDir, packageSlug, displayBrand, palette, normalizedColor };
+  return {
+    projectDir,
+    packageSlug,
+    displayBrand,
+    palette,
+    normalizedColor,
+    installed,
+  };
 }
