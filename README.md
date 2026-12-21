@@ -1,5 +1,11 @@
 # LaunchKit Landing
 
+> **Run with `npx` (do not use `npm i` from the npm sidebar):**
+> ```bash
+> npx @greenfield-taster/launchkit-landing@latest
+> ```
+> *Note: The `npm i` box in the right sidebar is hardcoded by npmjs.com for all packages. Because LaunchKit Landing is an interactive project generator CLI (with 0 runtime dependencies), always launch it with `npx`.*
+
 A command-line tool that scaffolds a modern, high-converting one-page landing site in React 19. Choose a project name, one brand hex color, a theme mode (`dark`, `light`, or `both` with an interactive toggle), locales (`uk`, `en`, or `uk+en`), and which sections to include — and get a clean, production-ready project in seconds.
 
 - **npm:** https://www.npmjs.com/package/@greenfield-taster/launchkit-landing
@@ -10,7 +16,7 @@ A command-line tool that scaffolds a modern, high-converting one-page landing si
 Interactive wizard:
 
 ```bash
-npx @greenfield-taster/launchkit-landing
+npx @greenfield-taster/launchkit-landing@latest
 ```
 
 Non-interactive CLI flags:
@@ -41,8 +47,10 @@ npm run dev
 | `--no-install` | Skip running package installation | `false` |
 | `-y, --yes` | Run non-interactively using defaults for any omitted options | `false` |
 
-## What's new in 1.1.0
+## What's new in 1.1.1
 
+- **Instant zero-dependency `npx` startup** — the CLI package itself now ships with `0` runtime dependencies so `npx @greenfield-taster/launchkit-landing@latest` launches the interactive prompt immediately, while placing `react`, `react-dom`, `framer-motion`, and `lucide-react` cleanly into the generated site's `dependencies`.
+- **Clearer `npx` instructions on npm** — highlighted `npx` command directly in the package description and top callout so users don't accidentally run npm's hardcoded `npm i` sidebar snippet.
 - **CSS custom-property theming & live Dark/Light toggle** — replaced brittle regex file patching with `:root` / `[data-theme]` CSS custom properties (`ThemeProvider` + `ThemeSwitcher`). Decorative SVGs in `Portfolio` and `Partners` now automatically inherit your custom brand palette and active theme.
 - **5 new conversion-focused components** — `Pricing` (3 tiers with a Monthly/Yearly `-20%` toggle), `Testimonials` (client quotes with ratings and avatars), `FAQ` (animated Framer Motion accordion), `CTABanner` (pre-footer call-to-action), and `BackToTop`.
 - **Validated lead-capture contact form** — `Contact` now includes a full validated form with loading/success states, clickable `mailto:` and `tel:` cards, localized labels, and out-of-the-box `VITE_CONTACT_WEBHOOK_URL` webhook support.
