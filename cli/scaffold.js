@@ -1,4 +1,4 @@
-import { cp, readFile, writeFile, mkdir } from "fs/promises";
+import { cp, readFile, writeFile, mkdir, unlink } from "fs/promises";
 import { existsSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
@@ -128,25 +128,65 @@ async function updateSiteConfig(projectDir, brandName, themeMode, sections) {
   await writeFile(siteDataFile, content, "utf-8");
 }
 
-async function updateLocaleBrand(projectDir, brandName) {
-  const enFile = resolve(projectDir, "src/locales/en.json");
-  if (!existsSync(enFile)) return;
+async function setupLanguages(projectDir, languages, brandName) {
+  const localesDir = resolve(projectDir, "src/locales");
+  const providerFile = resolve(
+    projectDir,
+    "src/contexts/language/LanguageProvider.jsx"
+  );
 
-  const json = JSON.parse(await readFile(enFile, "utf-8"));
-  if (json.hero && json.hero.title === "Your Brand") {
-    json.hero.title = brandName;
+  const allLocales = ["en", "uk"];
+  for (const locale of allLocales) {
+    const localeFile = resolve(localesDir, `${locale}.json`);
+    if (!languages.includes(locale)) {
+      if (existsSync(localeFile)) {
+        await unlink(localeFile);
+      }
+    } else if (existsSync(localeFile)) {
+      const json = JSON.parse(await readFile(localeFile, "utf-8"));
+      if (json.hero && json.hero.title === "Your Brand") {
+        json.hero.title = brandName;
+      }
+      await writeFile(localeFile, JSON.stringify(json, null, 2) + "\n", "utf-8");
+    }
   }
-  await writeFile(enFile, JSON.stringify(json, null, 2) + "\n", "utf-8");
+
+  let content = await readFile(providerFile, "utf-8");
+
+  for (const lang of allLocales) {
+    const importRegex = new RegExp(
+      `^import\\s+${lang}\\s+from\\s+["']\\.\\.\\/\\.\\.\\/locales\\/${lang}\\.json["'];?\\r?\\n`,
+      "m"
+    );
+    content = content.replace(importRegex, "");
+  }
+
+  const newImportLines = languages.map(
+    (lang) => `import ${lang} from "../../locales/${lang}.json";`
+  );
+
+  content = content.replace(
+    /import \{ LanguageContext \} from "\.\/LanguageContext";/,
+    `import { LanguageContext } from "./LanguageContext";\n${newImportLines.join("\n")}`
+  );
+
+  const translationsObj = `{ ${languages.join(", ")} }`;
+  content = content.replace(
+    /const translations = \{[^}]*\};/,
+    `const translations = ${translationsObj};`
+  );
+
+  await writeFile(providerFile, content, "utf-8");
 }
 
-async function updateIndexHtml(projectDir, brandName, themeMode) {
+async function updateIndexHtml(projectDir, brandName, themeMode, primaryLang = "en") {
   const htmlFile = resolve(projectDir, "index.html");
   if (!existsSync(htmlFile)) return;
 
   const initialTheme = themeMode === "light" ? "light" : "dark";
   let html = await readFile(htmlFile, "utf-8");
   html = html
-    .replace(/<html[^>]*>/, `<html lang="en" data-theme="${initialTheme}">`)
+    .replace(/<html[^>]*>/, `<html lang="${primaryLang}" data-theme="${initialTheme}">`)
     .replace(/<title>.*?<\/title>/, `<title>${brandName}</title>`);
 
   await writeFile(htmlFile, html, "utf-8");
@@ -158,6 +198,7 @@ async function writeGeneratedReadme(
   packageSlug,
   brandColor,
   themeMode,
+  languages,
   pm
 ) {
   const runCmd = pm === "npm" ? "npm run" : pm;
@@ -167,13 +208,13 @@ Modern landing page scaffolded with [\`@greenfield-taster/launchkit-landing\`](h
 
 - **Brand primary color:** \`${brandColor}\`
 - **Theme mode:** \`${themeMode}\`
+- **Locales:** \`${languages.join(", ")}\`
 - **Package name:** \`${packageSlug}\`
 
 ## Getting started
 
 \`\`\`bash
-${pm} install
-${runCmd} dev
+${pm} install && ${runCmd} dev
 \`\`\`
 
 ## Scripts
@@ -186,7 +227,7 @@ ${runCmd} dev
 ## Customization guide
 
 - **Brand name, active sections, social links & theme mode:** \`src/data/siteData.js\`
-- **Copy & optional extra locales:** \`src/locales/en.json\`
+- **Copy & translations:** \`src/locales/\`
 - **Contact form webhook:** set \`VITE_CONTACT_WEBHOOK_URL\` in \`.env\` (see \`.env.example\`)
 - **Design tokens & color scales:** \`src/styles/_variables.scss\`
 `;
@@ -262,6 +303,7 @@ export async function scaffoldLanding({
   brandName,
   brandColor = DEFAULT_COLOR,
   themeMode = "both",
+  languages = ["en"],
   sections = ALL_SECTIONS,
   cwd = process.cwd(),
   pm = "npm",
@@ -287,6 +329,16 @@ export async function scaffoldLanding({
     throw new Error(
       `Invalid theme "${themeMode}". Choose dark, light, or both.`
     );
+  }
+
+  const validLangs = ["en", "uk"];
+  if (!Array.isArray(languages) || languages.length === 0) {
+    throw new Error("Select at least one language (en, uk).");
+  }
+  for (const lang of languages) {
+    if (!validLangs.includes(lang)) {
+      throw new Error(`Unsupported locale "${lang}". Available: en, uk.`);
+    }
   }
 
   if (!silent) {
@@ -334,14 +386,15 @@ export async function scaffoldLanding({
   await updatePackageJson(projectDir, packageSlug);
   await updateSiteConfig(projectDir, displayBrand, themeMode, sections);
   const palette = await applyColors(projectDir, normalizedColor);
-  await updateLocaleBrand(projectDir, displayBrand);
-  await updateIndexHtml(projectDir, displayBrand, themeMode);
+  await setupLanguages(projectDir, languages, displayBrand);
+  await updateIndexHtml(projectDir, displayBrand, themeMode, languages[0]);
   await writeGeneratedReadme(
     projectDir,
     displayBrand,
     packageSlug,
     normalizedColor,
     themeMode,
+    languages,
     pm
   );
 

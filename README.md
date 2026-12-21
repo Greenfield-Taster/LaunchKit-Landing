@@ -22,14 +22,13 @@ npx @greenfield-taster/launchkit-landing@latest
 Non-interactive CLI flags:
 
 ```bash
-npx @greenfield-taster/launchkit-landing nova-studio --brand "Nova Studio" --color #0ea5e9 --theme both --git -y
+npx @greenfield-taster/launchkit-landing nova-studio --brand "Nova Studio" --color #0ea5e9 --theme both --lang en,uk --git -y
 ```
 
-Then start the dev server:
+Then start the dev server (single copyable command, also offered for 1-key clipboard copy at the end of the CLI):
 
 ```bash
-cd nova-studio
-npm run dev
+cd nova-studio && npm run dev
 ```
 
 ### CLI options
@@ -37,19 +36,22 @@ npm run dev
 | Option | Description | Default |
 |---|---|---|
 | `<name>` or `--name <slug>` | Target folder and valid npm package slug | Prompted |
-| `--brand "<Name>"` | Display brand name written to `siteData.js`, `en.json` hero title, and `index.html` | `<name>` |
+| `--brand "<Name>"` | Display brand name written to `siteData.js`, locale hero titles, and `index.html` | `<name>` |
 | `-c, --color <hex>` | Primary brand hex color (`#rgb` or `#rrggbb`) | `#6c3ce0` |
 | `-t, --theme <dark\|light\|both>` | Lock to `dark` or `light`, or choose `both` to enable a live theme switcher in the header | `both` |
+| `-l, --lang <en\|uk\|en,uk>` | Comma-separated locales to include (`en` default, optional `uk`) | `en` |
 | `--sections <all\|list>` | Comma-separated section IDs to enable (e.g. `about,features,pricing,faq,contact`) | `all` |
 | `--pm <npm\|pnpm\|yarn\|bun>` | Package manager used to install dependencies | Auto-detected |
 | `--git` | Initialize a fresh Git repository in the generated folder | `false` |
 | `--no-install` | Skip running package installation | `false` |
 | `-y, --yes` | Run non-interactively using defaults for any omitted options | `false` |
 
-## What's new in 1.2.0
+## What's new in 1.3.0
 
-- **100% English CLI & template** — every wizard prompt, status message, and copy string ships in clean English out of the box, with an extensible `src/locales/en.json` locale structure.
-- **Polished, aligned CLI terminal UI** — redesigned the interactive wizard with a uniform vertical guide rail, solid truecolor block swatches (`██`) for Primary, Secondary, and Neutral scales, quiet spinner-driven dependency installation, and ESLint 10 (zero deprecation warnings).
+- **Interactive CLI checkboxes & one-tap clipboard launch** — pick Dark/Light themes, site languages (`English` default + optional `Ukrainian`), and page sections using arrow-key + spacebar checkboxes (`◼` / `◻`, `A` to toggle all) instead of typing comma-separated strings. At completion, press `Enter` once to copy `cd <project> && npm run dev` straight to your clipboard or launch the dev server immediately.
+- **60/120fps smooth scrolling & GPU-optimized ambient glow** — replaced expensive `filter: blur(150px)` animated-scale fixed layers with zero-filter GPU `radial-gradient` + `translate3d` orbs, eliminated CSS `transition: all` conflicts with Framer Motion scroll reveals, and added an interruptible `requestAnimationFrame` smooth-scroll engine that targets the next active section cleanly.
+- **English CLI & extensible multi-locale architecture** — all wizard prompts and code are in English, with `en` enabled by default and optional `uk` locale selection that automatically removes unused locale files and toggles `LanguageSwitcher`.
+- **Polished, aligned CLI terminal UI** — uniform vertical guide rail, solid truecolor block swatches (`██`) for Primary, Secondary, and Neutral scales, quiet spinner-driven dependency installation, and ESLint 10 (zero deprecation warnings).
 - **Instant zero-dependency `npx` startup** — the CLI package ships with `0` runtime dependencies so `npx @greenfield-taster/launchkit-landing@latest` launches immediately.
 - **CSS custom-property theming & live Dark/Light toggle** — replaced brittle regex file patching with `:root` / `[data-theme]` CSS custom properties (`ThemeProvider` + `ThemeSwitcher`). Decorative SVGs in `Portfolio` and `Partners` now automatically inherit your custom brand palette and active theme.
 - **5 new conversion-focused components** — `Pricing` (3 tiers with a Monthly/Yearly `-20%` toggle), `Testimonials` (client quotes with ratings and avatars), `FAQ` (animated Framer Motion accordion), `CTABanner` (pre-footer call-to-action), and `BackToTop`.
@@ -83,7 +85,7 @@ npm run dev
 | Motion | Framer Motion 12 |
 | Styling | SCSS design tokens + CSS custom properties |
 | Icons | Lucide React |
-| Linting | ESLint 9 (flat config, included in generated sites) |
+| Linting | ESLint 10 (flat config, included in generated sites) |
 
 ## Generated project structure
 

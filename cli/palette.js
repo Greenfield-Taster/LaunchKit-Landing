@@ -223,6 +223,7 @@ export function parseCliArgs(argv) {
     brand: "",
     color: "",
     theme: "",
+    lang: "",
     sections: "",
     pm: "",
     install: true,
@@ -246,6 +247,8 @@ export function parseCliArgs(argv) {
       args.color = argv[++i];
     } else if ((token === "--theme" || token === "-t") && argv[i + 1]) {
       args.theme = argv[++i];
+    } else if ((token === "--lang" || token === "-l") && argv[i + 1]) {
+      args.lang = argv[++i];
     } else if (token === "--sections" && argv[i + 1]) {
       args.sections = argv[++i];
     } else if (token === "--pm" && argv[i + 1]) {

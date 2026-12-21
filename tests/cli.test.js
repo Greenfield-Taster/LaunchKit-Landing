@@ -11,6 +11,7 @@ import {
   parseCliArgs,
 } from "../cli/palette.js";
 import { scaffoldLanding } from "../cli/scaffold.js";
+import { formatStartCommand } from "../cli/prompts.js";
 
 describe("LaunchKit-Landing palette & CLI helpers", () => {
   it("validates and normalizes hex values", () => {
@@ -39,6 +40,8 @@ describe("LaunchKit-Landing palette & CLI helpers", () => {
       "#0ea5e9",
       "-t",
       "light",
+      "-l",
+      "en,uk",
       "--sections",
       "about,features,contact",
       "--no-install",
@@ -48,9 +51,12 @@ describe("LaunchKit-Landing palette & CLI helpers", () => {
       brand: "Nova Studio",
       color: "#0ea5e9",
       theme: "light",
+      lang: "en,uk",
       sections: "about,features,contact",
       install: false,
     });
+    expect(formatStartCommand("nova-site", "npm", true)).toContain("cd nova-site");
+    expect(formatStartCommand("nova-site", "npm", true)).toContain("npm run dev");
   });
 });
 
@@ -91,6 +97,7 @@ describe("LaunchKit-Landing scaffoldLanding smoke test", () => {
     expect(existsSync(join(result.projectDir, "tests"))).toBe(false);
 
     expect(existsSync(join(result.projectDir, "src/locales/en.json"))).toBe(true);
+    expect(existsSync(join(result.projectDir, "src/locales/uk.json"))).toBe(false);
     const enJson = JSON.parse(
       await readFile(join(result.projectDir, "src/locales/en.json"), "utf-8"),
     );
@@ -112,5 +119,28 @@ describe("LaunchKit-Landing scaffoldLanding smoke test", () => {
     );
     expect(html).toContain('<html lang="en" data-theme="light">');
     expect(html).toContain("<title>Nova Studio</title>");
+  });
+
+  it("supports multi-locale en+uk scaffolding when selected", async () => {
+    tempRoot = await mkdtemp(join(tmpdir(), "lk-landing-i18n-"));
+
+    const result = await scaffoldLanding({
+      rawName: "Dual Lang",
+      brandColor: "#6c3ce0",
+      themeMode: "both",
+      languages: ["en", "uk"],
+      cwd: tempRoot,
+      install: false,
+      silent: true,
+    });
+
+    expect(existsSync(join(result.projectDir, "src/locales/en.json"))).toBe(true);
+    expect(existsSync(join(result.projectDir, "src/locales/uk.json"))).toBe(true);
+
+    const provider = await readFile(
+      join(result.projectDir, "src/contexts/language/LanguageProvider.jsx"),
+      "utf-8",
+    );
+    expect(provider).toContain("const translations = { en, uk };");
   });
 });
