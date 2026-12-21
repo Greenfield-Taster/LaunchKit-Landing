@@ -30,10 +30,6 @@ export function useSeoMeta() {
     }
     upsertMeta("og:title", title, "property");
     upsertMeta("og:type", "website", "property");
-    upsertMeta(
-      "og:locale",
-      language === "uk" ? "uk_UA" : "en_US",
-      "property",
-    );
+    upsertMeta("og:locale", "en_US", "property");
   }, [language, t]);
 }

@@ -1,9 +1,8 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { LanguageContext } from "./LanguageContext";
-import uk from "../../locales/uk.json";
 import en from "../../locales/en.json";
 
-const translations = { uk, en };
+const translations = { en };
 const availableLanguages = Object.keys(translations);
 
 const getInitialLanguage = () => {
@@ -40,12 +39,12 @@ export const LanguageProvider = ({ children }) => {
       }
       return result ?? key;
     },
-    [language]
+    [language],
   );
 
   const value = useMemo(
     () => ({ language, setLanguage, t, availableLanguages }),
-    [language, setLanguage, t]
+    [language, setLanguage, t],
   );
 
   return (

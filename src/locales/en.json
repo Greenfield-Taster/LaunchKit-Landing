@@ -214,8 +214,8 @@
     "phoneLabel": "Phone",
     "addressLabel": "Location",
     "email": "hello@yourbrand.com",
-    "phone": "+380 50 123 45 67",
-    "address": "Kyiv, 1 Example Street",
+    "phone": "+1 (555) 123-4567",
+    "address": "100 Market Street, San Francisco, CA",
     "form": {
       "name": "Your name",
       "namePlaceholder": "Jane Doe",
