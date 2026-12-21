@@ -1,8 +1,9 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { LanguageContext } from "./LanguageContext";
 import en from "../../locales/en.json";
+import uk from "../../locales/uk.json";
 
-const translations = { en };
+const translations = { en, uk };
 const availableLanguages = Object.keys(translations);
 
 const getInitialLanguage = () => {
