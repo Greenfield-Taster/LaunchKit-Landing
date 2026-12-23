@@ -22,7 +22,7 @@ npx @greenfield-taster/launchkit-landing@latest
 Non-interactive CLI flags:
 
 ```bash
-npx @greenfield-taster/launchkit-landing nova-studio --brand "Nova Studio" --color #0ea5e9 --theme both --lang en,uk --git -y
+npx @greenfield-taster/launchkit-landing nova-studio --brand "Nova Studio" --preset tokyo-night --theme both --lang en,uk --git -y
 ```
 
 Then start the dev server (single copyable command, also offered for 1-key clipboard copy at the end of the CLI):
@@ -37,7 +37,8 @@ cd nova-studio && npm run dev
 |---|---|---|
 | `<name>` or `--name <slug>` | Target folder and valid npm package slug | Prompted |
 | `--brand "<Name>"` | Display brand name written to `siteData.js`, locale hero titles, and `index.html` | `<name>` |
-| `-c, --color <hex>` | Primary brand hex color (`#rgb` or `#rrggbb`) | `#6c3ce0` |
+| `-p, --preset <id>` | Built-in color scheme (`terracotta`, `violet`, `tokyo-night`, `ocean`, `emerald`, `solarized-sand`, `rose`, `colorblind`) | `violet` |
+| `-c, --color <hex>` | Custom primary brand hex color (`#rgb` or `#rrggbb`) | `#6c3ce0` |
 | `-t, --theme <dark\|light\|both>` | Lock to `dark` or `light`, or choose `both` to enable a live theme switcher in the header | `both` |
 | `-l, --lang <en\|uk\|en,uk>` | Comma-separated locales to include (`en` default, optional `uk`) | `en` |
 | `--sections <all\|list>` | Comma-separated section IDs to enable (e.g. `about,features,pricing,faq,contact`) | `all` |
@@ -46,8 +47,9 @@ cd nova-studio && npm run dev
 | `--no-install` | Skip running package installation | `false` |
 | `-y, --yes` | Run non-interactively using defaults for any omitted options | `false` |
 
-## What's new in 1.4.0
+## What's new in 1.5.0
 
+- **Visual color scheme picker with live 5-swatch previews** — pick from 8 designer & accessible color schemes (`Warm Terracotta`, `Royal Violet`, `Tokyo Night`, `Ocean Breeze`, `Nordic Emerald`, `Editorial Sand`, `Rose Studio`, and Okabe-Ito `Colorblind-Friendly`) with 5 ANSI truecolor swatches (`██ ██ ██ ██ ██`) rendered right beside each scheme name, or choose `Custom hex color...` to generate scales from any `#hex`.
 - **Step-by-step install, Git & GitHub repository setup** — clear sequential `Yes / No` prompts ask whether to install dependencies now and whether to initialize Git. Choosing Git initializes `main` with an initial commit and lets you link your GitHub account, create a new Public or Private GitHub repository, and push automatically (via GitHub CLI `gh` or a Personal Access Token), or connect an existing remote URL.
 - **Interactive CLI checkboxes & streamlined launch step** — pick Dark/Light themes, site languages (`English` default + optional `Ukrainian`), and page sections using arrow-key + spacebar checkboxes (`◼` / `◻`, `A` to toggle all), then choose between launching the Vite dev server immediately or copying `cd <project> && npm run dev` to your clipboard.
 - **60/120fps smooth scrolling & GPU-optimized ambient glow** — replaced expensive `filter: blur(150px)` animated-scale fixed layers with zero-filter GPU `radial-gradient` + `translate3d` orbs, eliminated CSS `transition: all` conflicts with Framer Motion scroll reveals, and added an interruptible `requestAnimationFrame` smooth-scroll engine that targets the next active section cleanly.

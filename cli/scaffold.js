@@ -11,6 +11,7 @@ import {
   buildColorBlock,
   toPackageSlug,
   ALL_SECTIONS,
+  getColorPreset,
 } from "./palette.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -21,11 +22,11 @@ function escapeJsString(str) {
   return String(str).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
 
-async function applyColors(projectDir, hex) {
+async function applyColors(projectDir, hex, secondaryHex = "") {
   const varsFile = resolve(projectDir, "src/styles/_variables.scss");
   let content = await readFile(varsFile, "utf-8");
 
-  const palette = generatePalette(hex);
+  const palette = generatePalette(hex, { secondaryHex });
   const newColors = buildColorBlock(palette);
 
   content = content.replace(
@@ -306,7 +307,9 @@ export function installDependencies(pm, projectDir, silent = false) {
 export async function scaffoldLanding({
   rawName,
   brandName,
-  brandColor = DEFAULT_COLOR,
+  brandColor,
+  secondaryColor = "",
+  preset = "",
   themeMode = "both",
   languages = ["en"],
   sections = ALL_SECTIONS,
@@ -316,9 +319,20 @@ export async function scaffoldLanding({
   git = false,
   silent = false,
 }) {
+  const matchedPreset = preset ? getColorPreset(preset) : null;
+  if (preset && !matchedPreset) {
+    throw new Error(`Unknown color preset "${preset}".`);
+  }
+
+  const resolvedPrimary = brandColor || matchedPreset?.primaryHex || DEFAULT_COLOR;
+  const resolvedSecondary = secondaryColor || matchedPreset?.secondaryHex || "";
+
   const packageSlug = toPackageSlug(rawName);
   const displayBrand = brandName || rawName.trim();
-  const normalizedColor = normalizeHex(brandColor || DEFAULT_COLOR);
+  const normalizedColor = normalizeHex(resolvedPrimary);
+  const normalizedSecondary = resolvedSecondary
+    ? normalizeHex(resolvedSecondary)
+    : "";
   const projectDir = resolve(cwd, packageSlug);
 
   if (existsSync(projectDir)) {
@@ -390,7 +404,7 @@ export async function scaffoldLanding({
 
   await updatePackageJson(projectDir, packageSlug);
   await updateSiteConfig(projectDir, displayBrand, themeMode, sections);
-  const palette = await applyColors(projectDir, normalizedColor);
+  const palette = await applyColors(projectDir, normalizedColor, normalizedSecondary);
   await setupLanguages(projectDir, languages, displayBrand);
   await updateIndexHtml(projectDir, displayBrand, themeMode, languages[0]);
   await writeGeneratedReadme(

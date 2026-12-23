@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 
 import {
+  COLOR_PRESETS,
+  getColorPreset,
   isValidHex,
   normalizeHex,
   generatePalette,
+  renderInlineSwatches,
   renderTerminalPalettePreview,
   detectPackageManager,
   ALL_SECTIONS,
@@ -17,6 +20,7 @@ import {
 import {
   promptText,
   promptConfirm,
+  promptColorScheme,
   promptMultiSelect,
   promptFinalLaunch,
 } from "./prompts.js";
@@ -60,6 +64,47 @@ function resolveThemeFromSelection(values) {
   return hasLight ? "light" : "dark";
 }
 
+function resolveExplicitColorChoice(cliArgs) {
+  if (cliArgs.preset) {
+    const preset = getColorPreset(cliArgs.preset);
+    if (!preset) {
+      const validIds = COLOR_PRESETS.map((p) => p.id).join(", ");
+      console.log("  │");
+      console.log(
+        `  \x1b[31m└  Unknown color preset "${cliArgs.preset}". Available: ${validIds}\x1b[0m\n`
+      );
+      process.exit(1);
+    }
+    const palette = generatePalette(preset.primaryHex, {
+      secondaryHex: preset.secondaryHex,
+    });
+    return {
+      label: preset.label,
+      primaryHex: preset.primaryHex,
+      secondaryHex: preset.secondaryHex,
+      palette,
+    };
+  }
+
+  if (cliArgs.color) {
+    if (!isValidHex(cliArgs.color)) {
+      console.log("  │");
+      console.log(`  \x1b[31m└  Invalid hex color: ${cliArgs.color}\x1b[0m\n`);
+      process.exit(1);
+    }
+    const normalized = normalizeHex(cliArgs.color);
+    const palette = generatePalette(normalized);
+    return {
+      label: normalized,
+      primaryHex: normalized,
+      secondaryHex: "",
+      palette,
+    };
+  }
+
+  return null;
+}
+
 async function main() {
   const rawArgv = process.argv.slice(2);
   const cliArgs = parseCliArgs(rawArgv);
@@ -71,7 +116,7 @@ async function main() {
 
   let rawName = cliArgs.name;
   const brandName = cliArgs.brand;
-  let colorInput = cliArgs.color;
+  let colorChoice = resolveExplicitColorChoice(cliArgs);
   let themeMode = cliArgs.theme ? cliArgs.theme.toLowerCase().trim() : "";
   let languages = cliArgs.lang ? parseLangInput(cliArgs.lang) : null;
   let sections = cliArgs.sections ? parseSectionsInput(cliArgs.sections) : null;
@@ -90,16 +135,15 @@ async function main() {
     }
 
     console.log("  │");
-    if (!colorInput) {
-      colorInput = await promptText("Brand hex color", DEFAULT_COLOR);
+    if (!colorChoice) {
+      colorChoice = await promptColorScheme({
+        defaultPresetId: "violet",
+        defaultHex: DEFAULT_COLOR,
+      });
     } else {
-      console.log(`  \x1b[32m◇\x1b[0m  Brand hex color: \x1b[2m${colorInput}\x1b[0m`);
-    }
-
-    if (!isValidHex(colorInput)) {
-      console.log("  │");
-      console.log(`  \x1b[31m└  Invalid hex color: ${colorInput}\x1b[0m\n`);
-      process.exit(1);
+      console.log(
+        `  \x1b[32m◇\x1b[0m  Color scheme: \x1b[2m${colorChoice.label}\x1b[0m  ${renderInlineSwatches(colorChoice.palette)}`
+      );
     }
 
     console.log("  │");
@@ -153,28 +197,32 @@ async function main() {
     }
   } else {
     rawName = rawName || "my-landing";
-    colorInput = colorInput || DEFAULT_COLOR;
+    if (!colorChoice) {
+      const defPreset = getColorPreset("violet");
+      const palette = generatePalette(defPreset.primaryHex, {
+        secondaryHex: defPreset.secondaryHex,
+      });
+      colorChoice = {
+        label: defPreset.label,
+        primaryHex: defPreset.primaryHex,
+        secondaryHex: defPreset.secondaryHex,
+        palette,
+      };
+    }
     themeMode = themeMode || "both";
     languages = languages || ["en"];
     sections = sections || ALL_SECTIONS;
     console.log(`  \x1b[32m◇\x1b[0m  Project name: \x1b[2m${rawName}\x1b[0m`);
-    console.log(`  \x1b[32m◇\x1b[0m  Brand hex color: \x1b[2m${colorInput}\x1b[0m`);
+    console.log(
+      `  \x1b[32m◇\x1b[0m  Color scheme: \x1b[2m${colorChoice.label}\x1b[0m  ${renderInlineSwatches(colorChoice.palette)}`
+    );
     console.log(`  \x1b[32m◇\x1b[0m  Color themes: \x1b[2m${themeMode}\x1b[0m`);
     console.log(`  \x1b[32m◇\x1b[0m  Site languages: \x1b[2m${languages.join(", ")}\x1b[0m`);
   }
 
-  if (!isValidHex(colorInput)) {
-    console.log("  │");
-    console.log(`  \x1b[31m└  Invalid hex color: ${colorInput}\x1b[0m\n`);
-    process.exit(1);
-  }
-
-  const normalizedColor = normalizeHex(colorInput);
-  const previewPalette = generatePalette(normalizedColor);
-
   console.log("  │");
   console.log("  \x1b[32m◇\x1b[0m  Generated palette");
-  console.log(renderTerminalPalettePreview(previewPalette));
+  console.log(renderTerminalPalettePreview(colorChoice.palette));
   console.log("  │");
 
   try {
@@ -183,7 +231,8 @@ async function main() {
         await scaffoldLanding({
           rawName,
           brandName,
-          brandColor: normalizedColor,
+          brandColor: colorChoice.primaryHex,
+          secondaryColor: colorChoice.secondaryHex,
           themeMode,
           languages,
           sections,
@@ -206,7 +255,8 @@ async function main() {
     const { projectDir, packageSlug, displayBrand } = await scaffoldLanding({
       rawName,
       brandName,
-      brandColor: normalizedColor,
+      brandColor: colorChoice.primaryHex,
+      secondaryColor: colorChoice.secondaryHex,
       themeMode,
       languages,
       sections,

@@ -4,6 +4,9 @@ import { existsSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import {
+  COLOR_PRESETS,
+  getColorPreset,
+  renderInlineSwatches,
   isValidHex,
   normalizeHex,
   generatePalette,
@@ -26,6 +29,23 @@ describe("LaunchKit-Landing palette & CLI helpers", () => {
     expect(generatePalette("#fde047").onPrimary).not.toBe("#ffffff");
   });
 
+  it("exposes 8 curated color presets with custom secondary pairings and 5-swatch previews", () => {
+    expect(COLOR_PRESETS).toHaveLength(8);
+    for (const preset of COLOR_PRESETS) {
+      expect(isValidHex(preset.primaryHex)).toBe(true);
+      expect(isValidHex(preset.secondaryHex)).toBe(true);
+      const pal = generatePalette(preset.primaryHex, {
+        secondaryHex: preset.secondaryHex,
+      });
+      expect(pal.primary[500]).toBe(preset.primaryHex);
+      expect(pal.secondary[500]).toBe(preset.secondaryHex);
+      const swatches = renderInlineSwatches(pal);
+      expect((swatches.match(/██/g) || []).length).toBe(5);
+    }
+    expect(getColorPreset("tokyo-night")?.primaryHex).toBe("#5b7cfa");
+    expect(getColorPreset("colorblind")?.secondaryHex).toBe("#e69f00");
+  });
+
   it("normalizes brand names into valid package slugs", () => {
     expect(toPackageSlug("Nova Studio!")).toBe("nova-studio");
     expect(toPackageSlug("My Cool Brand")).toBe("my-cool-brand");
@@ -36,6 +56,8 @@ describe("LaunchKit-Landing palette & CLI helpers", () => {
       "nova-site",
       "--brand",
       "Nova Studio",
+      "-p",
+      "tokyo-night",
       "-c",
       "#0ea5e9",
       "-t",
@@ -49,6 +71,7 @@ describe("LaunchKit-Landing palette & CLI helpers", () => {
     expect(args).toMatchObject({
       name: "nova-site",
       brand: "Nova Studio",
+      preset: "tokyo-night",
       color: "#0ea5e9",
       theme: "light",
       lang: "en,uk",
@@ -126,7 +149,7 @@ describe("LaunchKit-Landing scaffoldLanding smoke test", () => {
 
     const result = await scaffoldLanding({
       rawName: "Dual Lang",
-      brandColor: "#6c3ce0",
+      preset: "tokyo-night",
       themeMode: "both",
       languages: ["en", "uk"],
       cwd: tempRoot,
@@ -136,6 +159,12 @@ describe("LaunchKit-Landing scaffoldLanding smoke test", () => {
     });
 
     expect(existsSync(join(result.projectDir, ".git"))).toBe(true);
+    const vars = await readFile(
+      join(result.projectDir, "src/styles/_variables.scss"),
+      "utf-8",
+    );
+    expect(vars).toContain("$brand-primary-500: #5b7cfa;");
+    expect(vars).toContain("$brand-secondary-500: #2ac3de;");
     expect(existsSync(join(result.projectDir, "src/locales/en.json"))).toBe(true);
     expect(existsSync(join(result.projectDir, "src/locales/uk.json"))).toBe(true);
 
